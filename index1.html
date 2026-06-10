@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悠羽へ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #1a0a1a;
+            color: #ffb6e1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(88, 0, 58, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(128, 0, 64, 0.2) 0%, transparent 20%);
+        }
+        
+        .card-container {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+        
+        .terminal {
+            background-color: #1a0a1a;
+            border: 2px solid #cc6699;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.3), 
+                        inset 0 0 20px rgba(128, 0, 64, 0.3);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-texture {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none" stroke="%231a3300" stroke-width="0.5"/></svg>'),
+                radial-gradient(ellipse at center, rgba(255, 182, 225, 0.014) 0%, rgba(39, 3, 22, 0.788) 100%);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #cc6699;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            text-shadow: 0 0 8px rgba(255, 105, 180, 0.7);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            color: #ff66b2;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: #ff99cc;
+        }
+        
+
+        .cipher-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: rgba(58, 0, 29, 0.5);
+            border: 1px solid #cc6699;
+            border-radius: 3px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .cipher-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #ff66b2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cipher-title i {
+            color: #ff4081;
+        }
+        
+        .cipher {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .cipher-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            background-color: rgba(88, 0, 44, 0.3);
+            border: 1px solid #cc6699;
+            border-radius: 3px;
+        }
+        
+        .cipher-symbol {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cipher-letter {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff66b2;
+        }
+        
+        .encoded-message {
+            background-color: rgba(44, 0, 22, 0.4);
+            padding: 25px;
+            border: 1px dashed #cc6699;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .message-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #ff66b2;
+        }
+        
+        .encoded-text {
+            font-size: 1.8rem;
+            letter-spacing: 5px;
+            word-break: break-word;
+            line-height: 1.6;
+            color: #ff99cc;
+            text-shadow: 0 0 5px rgba(255, 182, 193, 0.5);
+        }
+        
+        .input-section {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .input-section label {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #ff99cc;
+        }
+        
+        .decode-input {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            font-size: 1.2rem;
+            background-color: rgba(44, 0, 22, 0.6);
+            border: 1px solid #cc6699;
+            border-radius: 3px;
+            color: #ffb6e1;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .decode-input:focus {
+            outline: none;
+            border-color: #ff66b2;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+        }
+        
+        .decode-btn {
+            background-color: #cc3366;
+            color: #ffccdd;
+            border: 1px solid #ff66b2;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+        
+        .decode-btn:hover {
+            background-color: #ff66b2;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.4);
+        }
+        
+
+        .hidden-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background-color: rgba(44, 0, 22, 0.3);
+            border: 2px solid #cc6699;
+            border-radius: 5px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 2;
+            animation: fadeIn 1.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-reveal {
+            font-size: 2.2rem;
+            line-height: 1.5;
+            color: #ff66b2;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+            margin-bottom: 30px;
+            font-family: 'Georgia', serif;
+        }
+        
+        .heart {
+            color: #ff4081;
+            font-size: 3rem;
+            animation: heartbeat 1.2s infinite;
+            margin: 20px 0;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            5% { transform: scale(1.1); }
+            10% { transform: scale(1); }
+            15% { transform: scale(1.2); }
+            20% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+        
+        .reveal-text {
+            font-size: 1.3rem;
+            color: #ff99cc;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        
+        .success .terminal {
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.5), 
+                        0 0 60px rgba(255, 20, 147, 0.3),
+                        inset 0 0 20px rgba(128, 0, 64, 0.3);
+            border-color: #ff66b2;
+        }
+        
+        .hacking-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 255, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ff4081;
+            top: -20px;
+            z-index: 1;
+            opacity: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .terminal {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .cipher {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            }
+            
+            .encoded-text {
+                font-size: 1.4rem;
+                letter-spacing: 3px;
+            }
+            
+            .message-reveal {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .cipher {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            }
+            
+            .cipher-symbol {
+                font-size: 1.4rem;
+            }
+            
+            .encoded-text {
+                font-size: 1.2rem;
+                letter-spacing: 2px;
+            }
+            
+            .message-reveal {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .glitch {
+            position: relative;
+        }
+        
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff66b2;
+            animation: glitch-1 2s infinite linear alternate-reverse;
+            clip: rect(44px, 450px, 56px, 0);
+        }
+        
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #ff99cc;
+            animation: glitch-2 3s infinite linear alternate-reverse;
+            clip: rect(44px, 450px, 56px, 0);
+        }
+        
+        @keyframes glitch-1 {
+            0% { clip: rect(20px, 9999px, 30px, 0); }
+            5% { clip: rect(60px, 9999px, 65px, 0); }
+            10% { clip: rect(10px, 9999px, 30px, 0); }
+            15% { clip: rect(80px, 9999px, 85px, 0); }
+            20% { clip: rect(40px, 9999px, 50px, 0); }
+            100% { clip: rect(70px, 9999px, 80px, 0); }
+        }
+        
+        @keyframes glitch-2 {
+            0% { clip: rect(70px, 9999px, 80px, 0); }
+            5% { clip: rect(30px, 9999px, 40px, 0); }
+            10% { clip: rect(50px, 9999px, 60px, 0); }
+            15% { clip: rect(25px, 9999px, 35px, 0); }
+            20% { clip: rect(90px, 9999px, 100px, 0); }
+            100% { clip: rect(10px, 9999px, 20px, 0); }
+        }
+        
+        .hint {
+            font-size: 0.9rem;
+            color: #cc6699;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="terminal">
+            <div class="scan-line"></div>
+            <div class="scroll-texture"></div>
+            
+            <div class="header">
+                <h1><i class="fas fa-user-secret"></i> CLASSIFIED MESSAGE <i class="fas fa-user-secret"></i></h1>
+                <p>コードを解読して秘密のメッセージを明らかにする</p>
+            </div>
+            
+            <div class="cipher-section">
+                <div class="cipher-title">
+                    <i class="fas fa-key"></i> 復号キー
+                </div>
+                <div class="cipher" id="cipher-container">
+                    <!--Cipher items will be generated by JavaScript -->
+                </div>
+                <p class="hint">各記号は1文字を表しています。以下のメッセージを解読してください。</p>
+            </div>
+            
+            <div class="encoded-message">
+                <div class="message-title">メッセージ:</div>
+                <div class="encoded-text" id="encoded-text">💖💘💋 🌞💐🎁❣️ 💐💕💐💜💖🐱💌💛❣️💚 🐱💘 🌞💐</div>
+            </div>
+            
+            <div class="input-section">
+                <label for="decode-input">結果を以下に入力してください:</label>
+                <input type="text" id="decode-input" class="decode-input" placeholder="ここに入力。。。">
+                <button id="decode-btn" class="decode-btn">復号</button>
+                <p class="hint">ヒント：単語の間にはスペースを入れることをお忘れなく。英語を使ってください。正しい答えを書いたら、必ず下にスクロールすることを忘れないでください。何か手伝うことがあれば言ってね！</p>
+            </div>
+            
+            <div class="hidden-message" id="hidden-message">
+                <div class="heart"><i class="fas fa-heart"></i></div>
+                <div class="message-reveal"></div>
+                <div class="reveal-text">
+                    悠羽への想いを言葉にすると、いつも言葉が小さく感じられるけれど、<br>
+                    この胸に満ちあふれる愛をどうにか伝えたい。君は私のすべてだよ。<br>
+                    変わらぬ存在であり、ひらめきの源であり。。。毎日、あなたをもっと大切に思う理由、憧れる理由、愛する理由が増えていく。<br>
+                    <br>
+                    君の優しさ、夢、絵、どこか変わったところさえ、全部が綺麗。<br>
+                    頑張り屋であろうとする姿、どんなに苦しくても前に進もうとする姿が本当に好き。自分では気づけなくても、君が成し遂げるすべてのことに、誇りを感じている～<br>
+                    <span class="heart" style="font-size: 1.5rem;">♥</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hacking-effect" id="hacking-effect"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cipherMap = {
+                '💖': 'Y', '💘': 'O', '💋': 'U',
+                '🌞': 'M', '💐': 'E', '🎁': 'A',
+                '❣️': 'N', '💖': 'Y', '💋': 'U',
+                '💘': 'O', '💖': 'Y', '❣️': 'N',
+                '💘': 'O', '🌞': 'M', '💖': 'Y',
+                '🌞': 'M', '💖': 'Y', '💘': 'O',
+                '❣️': 'N', '💋': 'U', '🌞': 'M'
+            };
+            
+            const displayCipher = [
+                {symbol: '💖', letter: 'Y'},
+                {symbol: '💘', letter: 'O'},
+                {symbol: '💋', letter: 'U'},
+                {symbol: '🌞', letter: 'M'},
+                {symbol: '💐', letter: 'E'},
+                {symbol: '💜', letter: 'R'},
+                {symbol: '🎁', letter: 'A'},
+                {symbol: '❣️', letter: 'N'},
+                {symbol: '🐱', letter: 'T'},
+                {symbol: '💎', letter: 'X'},
+                {symbol: '💌', letter: 'H'},
+                {symbol: '💛', letter: 'I'},
+                {symbol: '💚', letter: 'G'},
+                {symbol: '💕', letter: 'V'},
+                {symbol: '💙', letter: 'L'},
+            ];
+            
+            const cipherContainer = document.getElementById('cipher-container');
+            displayCipher.forEach(item => {
+                const cipherItem = document.createElement('div');
+                cipherItem.className = 'cipher-item';
+                cipherItem.innerHTML = `
+                    <div class="cipher-symbol">${item.symbol}</div>
+                    <div class="cipher-letter">${item.letter}</div>
+                `;
+                cipherContainer.appendChild(cipherItem);
+            });
+            
+            const decodeInput = document.getElementById('decode-input');
+            const decodeBtn = document.getElementById('decode-btn');
+            const hiddenMessage = document.getElementById('hidden-message');
+            const hackingEffect = document.getElementById('hacking-effect');
+            const cardContainer = document.querySelector('.card-container');
+            const terminal = document.querySelector('.terminal');
+            
+            const correctAnswer = "you mean everything to me";
+            
+function createConfetti() {
+    const colors = ['#ff4081', '#00ff00', '#7cfc00', '#ffff00'];
+    const confettiCount = 50; 
+    
+    let created = 0;
+    
+    function createConfettiPiece() {
+        if (created >= confettiCount) return;
+        
+        const piecesPerFrame = Math.min(3, confettiCount - created);
+        
+        for (let i = 0; i < piecesPerFrame; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.width = Math.random() * 8 + 4 + 'px'; 
+            confetti.style.height = Math.random() * 8 + 4 + 'px';
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+            confetti.style.willChange = 'transform, opacity'; 
+            confetti.style.pointerEvents = 'none'; 
+            
+            document.body.appendChild(confetti);
+            
+            const duration = Math.random() * 2000 + 1500; 
+            const delay = Math.random() * 500;
+            
+            confetti.style.animation = `
+                confetti-fall ${duration}ms ${delay}ms forwards
+            `;
+            
+            setTimeout(() => {
+                if (confetti.parentNode) {
+                    confetti.parentNode.removeChild(confetti);
+                }
+            }, duration + delay + 100);
+            
+            created++;
+        }
+        
+        if (created < confettiCount) {
+            requestAnimationFrame(createConfettiPiece);
+        }
+    }
+    
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes confetti-fall {
+            0% { 
+                transform: translateY(-20px) rotate(0deg); 
+                opacity: 0; 
+            }
+            10% { 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translateY(100vh) rotate(${Math.random() * 360}deg); 
+                opacity: 0; 
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+
+    setTimeout(() => {
+        createConfettiPiece();
+        
+        setTimeout(() => {
+            if (style.parentNode) {
+                style.parentNode.removeChild(style);
+            }
+        }, 4000);
+    }, 100); 
+            }
+            
+            function showHackingEffect() {
+                const header = document.querySelector('.header h1');
+                header.classList.add('glitch');
+                header.setAttribute('data-text', header.textContent);
+                
+                hackingEffect.style.opacity = '0,5';
+                hackingEffect.animate([
+                    { opacity: 0 },
+                    { opacity: 0.5},
+                    { opacity: 0 }
+                ], {
+                    duration: 100,
+                    iterations: 3
+                });
+                
+                let flickerCount = 0;
+                const flickerInterval = setInterval(() => {
+                    terminal.style.opacity = flickerCount % 2 === 0 ? '0.8' : '1';
+                    flickerCount++;
+                    
+                    if (flickerCount > 4) {
+                        clearInterval(flickerInterval);
+                        terminal.style.opacity = '1';
+                        hackingEffect.style.opacity = '0';
+                        header.classList.remove('glitch');
+                    }
+                }, 150);
+            }
+            
+            function revealMessage() {
+                cardContainer.classList.add('success');
+                
+                showHackingEffect();
+                
+                createConfetti();
+                
+                setTimeout(() => {
+                    hiddenMessage.style.display = 'block';
+                    
+                    const hearts = document.querySelectorAll('.heart');
+                    hearts.forEach(heart => {
+                        heart.style.animation = 'heartbeat 1.2s infinite';
+                    });
+                }, 1500);
+            }
+            
+            decodeBtn.addEventListener('click', function() {
+                const userAnswer = decodeInput.value.trim().toLowerCase();
+                
+                if (userAnswer === correctAnswer) {
+                    revealMessage();
+                } else {
+                    decodeInput.style.animation = 'none';
+                    decodeInput.offsetHeight; 
+                    decodeInput.style.animation = 'shake 0.5s ease';
+                    
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        @keyframes shake {
+                            0%, 100% { transform: translateX(0); }
+                            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                            20%, 40%, 60%, 80% { transform: translateX(5px); }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                    
+                    setTimeout(() => {
+                        decodeInput.style.animation = '';
+                        style.remove();
+                    }, 500);
+                    
+                    decodeInput.style.borderColor = '#ff0000';
+                    decodeInput.style.boxShadow = '0 0 10px rgba(255, 0, 0, 0.5)';
+                    
+                    setTimeout(() => {
+                        decodeInput.style.borderColor = '#cc6699';
+                        decodeInput.style.boxShadow = 'none';
+                    }, 1000);
+                }
+            });
+            
+            decodeInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    decodeBtn.click();
+                }
+            });
+            
+            
+        });
+    </script>
+</body>
+</html>
